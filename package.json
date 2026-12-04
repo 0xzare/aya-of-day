@@ -15,7 +15,9 @@
     "deploy": "wrangler deploy",
     "tail": "wrangler tail --format pretty",
     "db:init": "wrangler d1 execute aya-of-day --remote --file=./db/schema.sql",
-    "db:init:local": "wrangler d1 execute aya-of-day --local --file=./db/schema.sql"
+    "db:init:local": "wrangler d1 execute aya-of-day --local --file=./db/schema.sql",
+    "test": "node --test",
+    "deploy:check": "wrangler deploy --dry-run"
   },
   "devDependencies": {
     "wrangler": "^4.20.0"

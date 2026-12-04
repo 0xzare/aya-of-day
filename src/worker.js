@@ -681,9 +681,9 @@ async function sendToChannel(id, cfg, message) {
 
 /* =================  ۶) هستهٔ ارسال  ================= */
 
-async function buildToday(env, settings) {
+async function buildToday(env, settings, now) {
   const s = settings || (await getSettings(env));
-  const t = localNow(s.tz_offset);
+  const t = now || localNow(s.tz_offset);
   const verse = await fetchAyah(pickRef(s, t.dayKey), s);
   return { settings: s, now: t, verse: verse, message: buildMessage(verse, s, t) };
 }
@@ -693,7 +693,7 @@ async function dispatch(env, options) {
   const trigger = opts.trigger || "manual";
   const only = opts.only || null;
 
-  const built = await buildToday(env);
+  const built = await buildToday(env, opts.settings, opts.now);
   const s = built.settings;
   const t = built.now;
   const verse = built.verse;
@@ -775,7 +775,9 @@ async function runScheduled(env) {
   if (!lock.meta || lock.meta.changes === 0) return;
 
   try {
-    const result = await dispatch(env, { trigger: "cron" });
+    // Keep verse selection and history on the same local day as the lock,
+    // even if the request crosses midnight after acquiring it.
+    const result = await dispatch(env, { trigger: "cron", settings: s, now: t });
     if (result.status === "failed") {
       await env.DB.prepare("DELETE FROM daily_locks WHERE day_key = ?").bind(t.dayKey).run();
     }
